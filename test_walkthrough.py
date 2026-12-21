@@ -60,6 +60,11 @@ class Maintenance(unittest.TestCase):
     def bvc(self, *args):
         return self.python("-I", str(HELPER), *args)
 
+    def bvc_from(self, cwd, *args):
+        return subprocess.run([sys.executable, "-B", "-X", "utf8", "-I", str(HELPER), *args],
+                              cwd=cwd, stdout=subprocess.PIPE, encoding="utf-8",
+                              check=True).stdout
+
     def test_walkthrough(self):
         # 现有表单混合日志、校验和展示。先运行，再只记录保存路径。
         self.python("-c", "import form; assert form.click('书') == '已保存 #9'")
@@ -150,19 +155,90 @@ class Maintenance(unittest.TestCase):
         self.assertIn("出现 notes.save", warning)
         self.assertIn("需核对 1 条", warning)
 
+    def test_cwd_via_directory_link(self):
+        self.write()
+        link = self.root.with_name(self.root.name + "-link")
+        if os.name == "nt":
+            created = subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(link), str(self.root)],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+            if created:
+                self.addCleanup(lambda: os.rmdir(link) if link.exists() else None)
+        else:
+            try:
+                link.symlink_to(self.root, target_is_directory=True)
+                created = True
+            except OSError:
+                created = False
+            if created:
+                self.addCleanup(lambda: link.unlink(missing_ok=True))
+        if not created:
+            self.skipTest("当前环境不能创建目录链接")
+
+        found = self.bvc_from(link, "保存")
+        self.assertNotIn("未查", found)
+        self.assertIn("输入输出", found)
+
+        changed = self.config.stat().st_mtime + 10
+        newer = self.root / "NEWER.md"
+        newer.write_text("新的内容", encoding="utf-8")
+        os.utime(newer, (changed, changed))
+        self.assertIn("NEWER.md", self.bvc_from(link))
+
     def test_modes_and_reversible_mute(self):
         self.area["brief"].append("第四条证据")
         self.store.write_text(NOTES.replace("save(text)", "save(a, b)"), encoding="utf-8")
         self.write()
         self.assertNotIn("第四条证据", self.bvc("保存"))
         self.assertIn("def save(text)", self.bvc("保存", "--after"))
-        self.write(mode="standard", muted=["接口"])
+        self.write(mode="standard", muted=["  接口  ", "接口"])
+        self.assertIn("已关闭类别 接口\n", self.bvc("保存"))
         self.assertIn("第四条证据", self.bvc("保存"))
         self.assertNotIn("def save(text)", self.bvc("保存", "--after"))
         self.write(muted=[])
         self.assertIn("def save(text)", self.bvc("保存", "--after"))
-        self.bvc("保存", "--note", "跳过本次")
-        self.assertIn("跳过本次", self.log.read_text(encoding="utf-8"))
+        self.bvc("--note", "跳过本次")
+        entry = json.loads(self.log.read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual(entry["area"], "本次")
+        self.assertEqual(entry["decision"], "跳过本次")
+        failed = subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", "-I", str(HELPER), "--after"],
+            cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8")
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("--after 需要局部名", failed.stderr)
+        for area in ("", "   "):
+            failed = subprocess.run(
+                [sys.executable, "-B", "-X", "utf8", "-I", str(HELPER), "--after", area],
+                cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8")
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("--after 需要局部名", failed.stderr)
+
+    def test_concurrent_notes(self):
+        self.write()
+        count = 60
+        processes = [
+            subprocess.Popen(
+                [sys.executable, "-B", "-X", "utf8", "-I", str(HELPER), "保存",
+                 "--note", f"并发决定 {index} " + "x" * (index * 3)],
+                cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            for index in range(count)
+        ]
+        outputs = []
+        try:
+            for process in processes:
+                outputs.append(process.communicate(timeout=90))
+        finally:
+            for process in processes:
+                if process.poll() is None:
+                    process.kill()
+                    process.communicate()
+        for process, (out, err) in zip(processes, outputs):
+            self.assertEqual(process.returncode, 0, err.decode("utf-8", "replace"))
+            self.assertEqual(out.decode("utf-8").strip(), "已记录")
+        lines = self.log.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), count)
+        decisions = [json.loads(line)["decision"] for line in lines]
+        self.assertEqual(len(set(decisions)), count)
 
     def test_resume(self):
         # Each call starts a fresh interpreter without any conversation history.
@@ -198,10 +274,15 @@ class Maintenance(unittest.TestCase):
 
     def test_degrade(self):
         self.assertIn("尚无契约", self.bvc())
+        self.assertIn("尚无契约", self.bvc("--note", "跳过本次"))
         self.assertFalse(self.config.exists())
+        self.assertFalse(self.log.exists())
         self.config.write_text("{", encoding="utf-8")
         self.assertIn("不可用", self.bvc("保存"))
         self.assertEqual("{", self.config.read_text(encoding="utf-8"))
+        self.config.write_text('{"mode":"light","areas":"broken"}', encoding="utf-8")
+        self.assertIn("不可用", self.bvc("保存", "--note", "跳过本次"))
+        self.assertFalse(self.log.exists())
         self.area["checks"][0]["file"] = "../outside.py"
         self.write()
         self.store.unlink()

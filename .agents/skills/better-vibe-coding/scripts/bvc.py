@@ -1,10 +1,12 @@
 """Read a local maintenance slice. Report evidence without gating a build."""
 import argparse
 import json
+import os
+import time
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path.cwd()
+ROOT = Path.cwd().resolve()
 CONFIG = ROOT / ".bvc.json"
 LOG = ROOT / ".bvc-log.jsonl"
 
@@ -20,6 +22,39 @@ def compact(value):
 
 def short(value):
     return compact(value)[:NOTE_LIMIT]
+
+
+def append_note(entry):
+    line = (json.dumps(entry, ensure_ascii=False) + "\n").encode("utf-8")
+    with LOG.open("a+b") as stream:
+        if os.name == "nt":
+            import msvcrt
+            deadline = time.monotonic() + 10
+            while True:
+                stream.seek(0)
+                try:
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.01)
+            try:
+                stream.seek(0, os.SEEK_END)
+                stream.write(line)
+                stream.flush()
+            finally:
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+            try:
+                stream.seek(0, os.SEEK_END)
+                stream.write(line)
+                stream.flush()
+            finally:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def clue(rule):
@@ -83,6 +118,9 @@ def main():
     action.add_argument("--note")
     args = parser.parse_args()
 
+    if args.after and not (args.area and args.area.strip()):
+        parser.error("--after 需要局部名")
+
     if CONFIG.is_symlink():
         raise ValueError
     if not CONFIG.exists():
@@ -93,22 +131,23 @@ def main():
     if mode == "off":
         return
     limit = {"light": 3, "standard": 10}[mode]
-    if args.note is not None:
-        entry = {"time": datetime.now().astimezone().isoformat(timespec="seconds"),
-                 "area": short(args.area), "decision": short(args.note)}
-        if LOG.is_symlink() or (LOG.exists() and (not LOG.is_file() or LOG.stat().st_nlink != 1)):
-            raise OSError
-        with LOG.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
-        print("已记录")
-        return
-
     areas = data.get("areas", {})
     muted = data.get("muted", [])
     if not isinstance(areas, dict) or not isinstance(muted, list):
         raise ValueError
+    muted = list(dict.fromkeys(compact(item) for item in muted))
+    if args.note is not None:
+        entry = {"time": datetime.now().astimezone().isoformat(timespec="seconds"),
+                 "area": short(args.area if args.area and args.area.strip() else "本次"),
+                 "decision": short(args.note)}
+        if LOG.is_symlink() or (LOG.exists() and (not LOG.is_file() or LOG.stat().st_nlink != 1)):
+            raise OSError
+        append_note(entry)
+        print("已记录")
+        return
+
     if not args.after:
-        print(mode, "· 已关闭类别", "、".join(map(compact, muted)) or "无")
+        print(mode, "· 已关闭类别", "、".join(muted) or "无")
     if not args.area:
         newer = newer_files(areas)
         if newer:
