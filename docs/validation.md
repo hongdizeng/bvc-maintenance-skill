@@ -47,7 +47,7 @@ python -X utf8 test_walkthrough.py
 
 ## 验证边界
 
-仓库内测试在 2026-12-21 的 Windows 环境下，用 Python 3.9.25、3.11.18、3.12.10、3.13.5、3.15.2 运行 10 组通过。仓库的 CI 工作流配置在 Ubuntu、Windows 上运行 Python 3.9、3.11、3.15，结果以 GitHub Actions 页面为准。自动测试只验证脚本的确定性行为，不调用模型。
+仓库内测试在 2026-12-21 的 Windows 环境下，用 Python 3.9.25、3.11.18、3.12.10、3.13.5、3.15.2 运行 10 组通过。GitHub Actions 的六个组合也在同日通过：Python 3.9 使用 ubuntu-24.04 和 windows-latest，Python 3.11、3.15 使用 ubuntu-latest 和 windows-latest；运行记录见 [GitHub Actions](https://github.com/hongdizeng/bvc-maintenance-skill/actions)。自动测试只验证脚本的确定性行为，不调用模型。
 
 DSH 新会话曾在 DeepSearch 规划问题中自动调用技能，脚本返回两条完整的用户原文；这是一条本地试用记录，未随仓库提供可复现实验。目的是否获采纳、临时进展何时更新由 Agent 判断，脚本只负责读取这些内容。
 
