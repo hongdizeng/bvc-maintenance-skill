@@ -9,23 +9,23 @@
     },
     "插件自维护": {
       "brief": [
-        "边界 · SKILL.md 是 Codex 与 DSH 共用的宿主交互说明，遵循平台无关的 core.md，调用 bvc.py 取证。检查工具不调用模型，业务代码无需依赖插件。",
-        "交互 · 用户要求判断依据可见、维护过程尽量隐形。让用户看清实际影响和证据缺口，不固定答复格式，也不因当前用 JSON 存储就认定用户要求保留该格式。",
-        "行为 · 无契约可直接开始，检查失败不阻塞。忽略一次不改契约，关闭后不参与维护。额外问题只处理阻塞目标或破坏原路径的部分。",
+        "路径 · ROOT 取解析后的项目根（Path.cwd().resolve()）；源码检查、越界判断和较新文件提示都以它比较，避免从目录联接或符号链接进入时把项目内文件误报为越界。",
+        "记录 · 只有已有 .bvc.json 且显式 --note 才追加 .bvc-log.jsonl；并发写入不得丢失、交错或损坏：Windows 用 msvcrt 字节锁，其他平台用 fcntl.flock，在锁内移到末尾、写入并 flush。muted 折叠空白并去重，顶层 areas/muted 校验先于写日志。",
+        "行为 · 无契约可直接开始，检查失败不阻塞。尚无契约、不可写或配置无法读取/解析时，决定只留在对话里，保留原文件。忽略一次不改契约，关闭后不参与维护。额外问题只处理阻塞目标或破坏原路径的部分。",
+        "边界 · SKILL.md 是 Codex 与 DSH 共用的宿主适配层，遵循平台无关的 core.md，调用 bvc.py 按需复核源码片段取证。检查不调用模型，业务代码无需依赖插件；bvc.py 的输出只供判断，不能证明实际操作成功。",
+        "交互与输出 · 判断依据可见、维护过程尽量隐形，让用户看清实际影响和证据缺口；不固定答复格式，也不因当前用 JSON 存储就认定用户要求保留该格式。普通约定、检查原因和匹配片段折叠空白后完整展示，不按长度截断；决定记录简短，普通复核不逐次留痕。",
+        "决定 · 默认继续并保留分歧；接受后才把偏离写成对应约定，--note 追加简短决定，静音类别可恢复，撤回只反转相应决定。",
         "接力 · 难恢复的任务尽早留下 handoff。分工由用户决定，旧方案不约束新模型。独立核实后在原处留下可复查的发现，待接收的结果不提前删除，未授权不扩大为修复。",
-        "通用层 · core.md 只用高内聚、低耦合、关注点分离判断结构，不绑定平台、命令或存储格式。openai.yaml 只管技能展示。",
-        "命名 · 技能标识 better-vibe-coding（简称 BVC）、bvc.py、.bvc.json 和 .bvc-log.jsonl 沿用现有名称。调整 GitHub 仓库名或地址不改这些入口；改技能名或数据名须提供兼容迁移。",
-        "文档 · README 只保留定位、安装、首次使用、常用说法、验证摘要和入口；详细原理放 docs/how-it-works.md，验证记录和完整证据放 docs/validation.md。",
-        "输入输出 · bvc.py 按需复核相关源码片段，输出供内部判断，不能证明实际操作成功。普通约定、检查原因和匹配片段折叠空白后完整展示；决定记录保持简短，普通复核不逐次留痕。",
-        "决定 · 默认继续并保留分歧。接受后由 AI 更新对应约定，--note 向 .bvc-log.jsonl 追加决定。静音类别可恢复。",
-        "项目目的 · 只收用户提供或明确采纳的表述，按需完整读取。推断留在对话，不等确认。普通局部轻量取前 3 条，标准取前 10 条，每个局部最多查 6 条。"
+        "通用与命名 · core.md 只用高内聚、低耦合、关注点分离判断结构，不绑定平台、命令或存储格式；openai.yaml 只管技能展示。技能标识 better-vibe-coding（简称 BVC）、bvc.py、.bvc.json 和 .bvc-log.jsonl 沿用现有名称；调整 GitHub 仓库名或地址不改这些入口，改技能名或数据名须提供兼容迁移。",
+        "文档与证据 · README 只保留定位、安装、首次使用、常用说法、验证摘要和入口；原理放 docs/how-it-works.md，验证记录放 docs/validation.md。验证记录要区分当前自动测试（保存笔记）与未随仓库提供脚本的历史本地走查（添加名字），测试数量和实测版本只写实际结果。",
+        "项目目的 · 只收用户提供或明确采纳的表述，按需完整读取，单独读取时两种模式都返回全文，--after 不回显。推断留在对话，不等确认。普通局部轻量取前 3 条，标准取前 10 条，每个局部最多查 6 条。"
       ],
       "checks": [
         {"kind":"依赖","file":".agents/skills/better-vibe-coding/references/core.md","avoid":"Codex","why":"核对是否把宿主相关规则写入了通用层"},
         {"kind":"依赖","file":".agents/skills/better-vibe-coding/references/core.md","avoid":".bvc.json","why":"通用约定可能绑定了当前存储格式"},
         {"kind":"路径","file":".agents/skills/better-vibe-coding/SKILL.md","keep":"references/core.md","why":"核对适配层能否找到通用约定"},
-        {"kind":"接口","file":".agents/skills/better-vibe-coding/scripts/bvc.py","keep":"--after","why":"改后检查的调用方式可能需要同步"},
-        {"kind":"接口","file":".agents/skills/better-vibe-coding/scripts/bvc.py","keep":"--note","why":"跳过和忽略的记录方式可能需要同步"},
+        {"kind":"路径","file":".agents/skills/better-vibe-coding/scripts/bvc.py","keep":"Path.cwd().resolve()","why":"根目录必须解析，否则从目录联接或符号链接进入时项目内检查会被误报为越界"},
+        {"kind":"接口","file":".agents/skills/better-vibe-coding/scripts/bvc.py","keep":"msvcrt.LK_NBLCK","why":"Windows 追加日志必须持锁，防止并发决定记录丢失、交错或写坏 JSONL"},
         {"kind":"路径","file":".agents/skills/better-vibe-coding/scripts/bvc.py","keep":"if mode == \"off\":","why":"核对关闭后是否仍停止检查、输出和写入"}
       ]
     }
