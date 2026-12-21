@@ -66,9 +66,11 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 
 日常简称是 BVC。技能标识 `better-vibe-coding`、脚本名 `bvc.py` 和项目数据名 `.bvc.json`、`.bvc-log.jsonl` 保持不变。调整 GitHub 仓库名或地址不需要改它们；确需改技能名或数据名时，应同时提供兼容迁移。
 
-## 参与贡献
+## 反馈、贡献与维护
 
-本地验证、改动范围和提交要求见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题按 [SECURITY.md](SECURITY.md) 报告，版本变化见 [CHANGELOG.md](CHANGELOG.md)。
+遇到使用问题或有改进建议，请在本仓库的 Issues 页反馈，并附上宿主（Codex 或 DSH）、Python 版本和最小复现。提交代码或文档前先看 [CONTRIBUTING.md](CONTRIBUTING.md)；安全问题不要公开，按 [SECURITY.md](SECURITY.md) 报告。
+
+本项目由 [LICENSE](LICENSE) 中署名的作者维护，版本变化见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可证
 
