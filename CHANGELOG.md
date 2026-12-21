@@ -14,5 +14,6 @@
 - CI 的 Python 3.9 任务使用 `ubuntu-24.04`，因为 `actions/python-versions` 尚无 Ubuntu 26.04 的 3.9 构建。
 - README 按首次使用者的阅读顺序重写；工作原理与详细行为、验证记录与已知边界分别放在 `docs/how-it-works.md` 和 `docs/validation.md`。
 - README 补充反馈渠道和维护者信息，CONTRIBUTING 补充问题报告与改动说明，SECURITY 增加受支持版本表。
+- README 恢复项目目的全文，并补充“项目目的由你定义”及保留用户在意的工作方式。
 
 在 1.0 之前，技能说明、配置字段和输出可能随真实使用调整。
