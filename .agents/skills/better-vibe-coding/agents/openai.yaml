@@ -1,0 +1,3 @@
+interface:
+  display_name: "Better Vibe Coding"
+  short_description: "从已有代码提取局部契约，用改动前后的证据提示边界偏离，控制维护范围"
