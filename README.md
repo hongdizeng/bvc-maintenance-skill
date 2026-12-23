@@ -26,9 +26,9 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 
 ### DeepSeek Harness（DSH）
 
-仓库根目录可以作为 **DSH 插件包**使用：`package.json` 声明 `dsh.bundle.patch`，[cordis.patch.yml](cordis.patch.yml) 挂载 [lib/index.js](lib/index.js)，它用 `ctx.skills.registerProvider` 把随包的 `better-vibe-coding` 技能注册进 DSH。当前是本地开发预览，尚未发布到 npm 或插件市场。
+仓库根目录可以作为 **DSH 插件包**使用：`package.json` 声明 `dsh.bundle.patch`，[cordis.patch.yml](cordis.patch.yml) 挂载 [lib/index.js](lib/index.js)，它用 `ctx.skills.registerProvider` 把随包的 `better-vibe-coding` 技能注册进 DSH。v0.1.0 预览版发布到 npm 的包名是 `bvc-maintenance-skill`；也可以直接使用本仓库目录做本地开发预览。
 
-- **插件包方式**：在 DSH 的 **Plugins → Add plugin** 中输入本仓库的绝对路径，安装并启用。若环境里没有同名的本地副本，新建会话即可看到该技能。包声明的 DSH 版本范围是 `^0.3.0-rc.4`；执行 `bvc.py` 的机器仍需有 Python 3.9+ 和可用的 shell 工具。
+- **插件包方式**：在 DSH 的 **Plugins → Add plugin** 中输入本仓库的绝对路径（本地开发目录），或 `bvc-maintenance-skill`（npm 已发布版本），安装并启用。若环境里没有同名的本地副本，新建会话即可看到该技能。包声明的 DSH 版本范围是 `^0.3.0-rc.4`；执行 `bvc.py` 的机器仍需有 Python 3.9+ 和可用的 shell 工具。
 - **本地技能方式**：把技能目录复制到 `~/.dsh/skills/better-vibe-coding`，所有项目可用；也可以放到目标项目根目录的 `.dsh/skills/` 或 `.agents/skills/` 下。Windows 的用户目录是 `%USERPROFILE%\.dsh\skills\better-vibe-coding`。
 - **同名副本优先**：本地项目技能和用户目录技能优先于包内版本。若已手动安装到 `~/.dsh/skills/better-vibe-coding`，要使用或验证包内版本，先移走或改名该副本，再新建会话；更新或重装插件包不会覆盖手动副本。
 - **本地预览更新**：以目录链接安装时，改了 `lib/index.js` 或技能的 frontmatter 后，在插件页重新启用该插件或让 DSH 重新组合 profile，再开新会话验证。

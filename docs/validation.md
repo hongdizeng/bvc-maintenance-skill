@@ -30,7 +30,7 @@ node --test test_dsh_bundle.mjs
 - 本机此前已手动安装同名技能到 `~/.dsh/skills/better-vibe-coding`，内容与仓库内的技能逐文件哈希一致。用户目录的本地技能（rank 400）优先于包内技能（rank 600），所以初次安装后正常会话命中的仍是手动副本。
 - 随后把这份手动副本移到 `~/.dsh/skills-disabled/better-vibe-coding`，它不再位于技能发现目录；移动前后 4 个文件的 SHA-256 一致，可直接移回恢复。移走后通过 DSH 的 `skill` 加载 `better-vibe-coding`，返回的 Base directory 是已安装 bundle 的 `.agents/skills/better-vibe-coding`（本机因目录链接指向仓库），正文包含本次更新的停用说明。由此确认在无同名手动副本时，DSH 实际加载了包内技能。
 - 没有创建隔离的干净 profile，也没有做真实模型任务的自动触发与效果对照；已验证的是技能发现、正文读取和随包资源路径。
-- 安装的是本机目录链接，不是从 npm registry 下载的发布包；尚未执行 `npm publish` 或市场收录。插件页的标题、描述、图标和详情渲染未做像素级核对。
+- 本节记录的是本机目录链接安装，不是从 npm registry 下载的发布包；npm 包安装和插件页的标题、描述、图标、详情渲染另行核对，不以本地链接安装代替。
 
 ## 历史本地走查 · 添加名字
 
