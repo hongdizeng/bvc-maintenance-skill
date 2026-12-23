@@ -73,9 +73,9 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 ## 验证与限制
 
 - 2026-12-21 在 Windows 上用 Python 3.9.25、3.11.18、3.12.10、3.13.5 与 3.15.2 运行[自动测试](test_walkthrough.py)，10 组全部通过。
-- 2026-12-23 新增 DSH 插件包的 4 组 Node 测试通过，验证 manifest、Host 注册、随包技能的读取和损坏包的激活失败；`npm pack --dry-run` 确认发布包包含 manifest、patch、`lib/`、展示资源和完整技能资源。本机 DSH 0.3.0-rc.4 的本地安装记录见[验证记录](docs/validation.md)。
+- 2026-12-23 新增 DSH 插件包的 4 组 Node 测试通过，验证 manifest、Host 注册、随包技能的读取和损坏包的激活失败；`npm pack --dry-run` 确认发布包包含 manifest、patch、`lib/`、展示资源和完整技能资源。本机 DSH 0.3.0-rc.4 完成本地安装，移开同名手动副本后 `skill` 加载返回的是包内技能目录和更新后的内容。详见[验证记录](docs/validation.md)。
 - Python 自动测试用预设编辑和选择重放流程，直接运行脚本与示例业务代码，不调用模型。它验证脚本行为，不代表模型级、宿主级或长期效果已经验证。
-- [GitHub Actions 工作流](.github/workflows/tests.yml)的六个组合已在 2026-12-21 全部通过：Ubuntu（3.9 用 ubuntu-24.04，3.11 和 3.15 用 ubuntu-latest）与 Windows 的 Python 3.9、3.11、3.15。DSH 的本地 bundle 安装和 Host 注册已在本机验证；模型级效果、Codex 的宿主级效果和其他代理宿主尚未独立验证。
+- [GitHub Actions 工作流](.github/workflows/tests.yml)的六个组合已在 2026-12-21 全部通过：Ubuntu（3.9 用 ubuntu-24.04，3.11 和 3.15 用 ubuntu-latest）与 Windows 的 Python 3.9、3.11、3.15。DSH 的本地 bundle 安装、Host 注册和包内技能加载已在本机验证；模型级效果、Codex 的宿主级效果和其他代理宿主尚未独立验证。
 - 脚本只检查字面片段，可能命中注释，也可能漏掉改名和行为变化；它不验证程序语义。更多证据和边界见[验证记录](docs/validation.md)。
 
 ## 名称与兼容
