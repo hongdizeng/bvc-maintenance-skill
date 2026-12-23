@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Better Vibe Coding",
+    "description": "提供 Better Vibe Coding 维护技能：在 DSH 新对话中输入 /better-vibe-coding 或直接请求接手，记录轻量维护约定、提示改动影响并支持跨会话交接。执行 bvc.py 需要 Python 3.9+；技能会在项目内写入 .bvc.json，并在记录决定时追加 .bvc-log.jsonl。"
+  }
+}

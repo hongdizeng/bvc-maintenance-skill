@@ -22,11 +22,16 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 
 ## 安装
 
-技能目录是 [.agents/skills/better-vibe-coding](.agents/skills/better-vibe-coding/)。运行时只需要 Python 3.9+ 标准库，不用安装 Python 包。
+技能目录是 [.agents/skills/better-vibe-coding](.agents/skills/better-vibe-coding/)。仓库根目录同时提供 DSH 插件包（bundle）；两种方式的运行脚本都只需要 Python 3.9+ 标准库，不用安装 Python 包。
 
 ### DeepSeek Harness（DSH）
 
-把技能目录复制到 `~/.dsh/skills/better-vibe-coding`，所有项目可用；也可以放到目标项目根目录的 `.dsh/skills/` 或 `.agents/skills/` 下。Windows 的用户目录是 `%USERPROFILE%\.dsh\skills\better-vibe-coding`。
+仓库根目录可以作为 **DSH 插件包**使用：`package.json` 声明 `dsh.bundle.patch`，[cordis.patch.yml](cordis.patch.yml) 挂载 [lib/index.js](lib/index.js)，它用 `ctx.skills.registerProvider` 把随包的 `better-vibe-coding` 技能注册进 DSH。当前是本地开发预览，尚未发布到 npm 或插件市场。
+
+- **插件包方式**：在 DSH 的 **Plugins → Add plugin** 中输入本仓库的绝对路径，安装并启用。若环境里没有同名的本地副本，新建会话即可看到该技能。包声明的 DSH 版本范围是 `^0.3.0-rc.4`；执行 `bvc.py` 的机器仍需有 Python 3.9+ 和可用的 shell 工具。
+- **本地技能方式**：把技能目录复制到 `~/.dsh/skills/better-vibe-coding`，所有项目可用；也可以放到目标项目根目录的 `.dsh/skills/` 或 `.agents/skills/` 下。Windows 的用户目录是 `%USERPROFILE%\.dsh\skills\better-vibe-coding`。
+- **同名副本优先**：本地项目技能和用户目录技能优先于包内版本。若已手动安装到 `~/.dsh/skills/better-vibe-coding`，要使用或验证包内版本，先移走或改名该副本，再新建会话；更新或重装插件包不会覆盖手动副本。
+- **本地预览更新**：以目录链接安装时，改了 `lib/index.js` 或技能的 frontmatter 后，在插件页重新启用该插件或让 DSH 重新组合 profile，再开新会话验证。
 
 在 DSH 的新对话里用 `/better-vibe-coding` 显式唤起。
 
@@ -68,8 +73,9 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 ## 验证与限制
 
 - 2026-12-21 在 Windows 上用 Python 3.9.25、3.11.18、3.12.10、3.13.5 与 3.15.2 运行[自动测试](test_walkthrough.py)，10 组全部通过。
-- 自动测试用预设编辑和选择重放流程，直接运行脚本与示例业务代码，不调用模型。它验证脚本行为，不代表模型级、宿主级或长期效果已经验证。
-- [GitHub Actions 工作流](.github/workflows/tests.yml)的六个组合已在 2026-12-21 全部通过：Ubuntu（3.9 用 ubuntu-24.04，3.11 和 3.15 用 ubuntu-latest）与 Windows 的 Python 3.9、3.11、3.15。Codex 和 DSH 的宿主级效果尚未独立验证，其他代理宿主未测试。
+- 2026-12-23 新增 DSH 插件包的 4 组 Node 测试通过，验证 manifest、Host 注册、随包技能的读取和损坏包的激活失败；`npm pack --dry-run` 确认发布包包含 manifest、patch、`lib/`、展示资源和完整技能资源。本机 DSH 0.3.0-rc.4 的本地安装记录见[验证记录](docs/validation.md)。
+- Python 自动测试用预设编辑和选择重放流程，直接运行脚本与示例业务代码，不调用模型。它验证脚本行为，不代表模型级、宿主级或长期效果已经验证。
+- [GitHub Actions 工作流](.github/workflows/tests.yml)的六个组合已在 2026-12-21 全部通过：Ubuntu（3.9 用 ubuntu-24.04，3.11 和 3.15 用 ubuntu-latest）与 Windows 的 Python 3.9、3.11、3.15。DSH 的本地 bundle 安装和 Host 注册已在本机验证；模型级效果、Codex 的宿主级效果和其他代理宿主尚未独立验证。
 - 脚本只检查字面片段，可能命中注释，也可能漏掉改名和行为变化；它不验证程序语义。更多证据和边界见[验证记录](docs/validation.md)。
 
 ## 名称与兼容

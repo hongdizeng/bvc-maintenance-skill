@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Better Vibe Coding",
+    "description": "Add the Better Vibe Coding skill for lightweight maintenance conventions, impact checks, and handoffs across models and sessions. Start it with /better-vibe-coding in a new DSH chat; bvc.py needs Python 3.9+ and the skill writes .bvc.json plus optional .bvc-log.jsonl notes in the project."
+  }
+}

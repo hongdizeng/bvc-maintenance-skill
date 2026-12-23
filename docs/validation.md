@@ -8,11 +8,28 @@
 
 ```powershell
 python -X utf8 test_walkthrough.py
+node --test test_dsh_bundle.mjs
 ```
 
 [test_walkthrough.py](../test_walkthrough.py) 用“保存笔记”示例自动创建并清理临时项目，直接运行真实脚本和业务代码，用预设编辑及选择重放交互，不调用模型。
 
 10 组测试覆盖：改前线索与改后提示、项目目的全文、约定与原因不截断、日志长度上限、项目内路径规范化、通过目录链接进入项目、模式和可恢复的静音、接力提示、`off` 状态、损坏配置降级、`--note` 省略局部名，以及并发写入决定记录；同一组用例也检查 `--after` 缺少局部名时显式报错。
+
+[test_dsh_bundle.mjs](../test_dsh_bundle.mjs) 使用 Node.js 内置测试运行器，在 Windows、Node.js v24.20.0 上 4 组通过。它用模拟的 `ctx.skills.registerProvider` 检查插件导出、provider 注册、候选技能的描述与 bundled rank，正文去掉 frontmatter 后仍指向随包的 `references/` 和 `scripts/`，以及缺失、缺少描述或没有 frontmatter 的随包技能会在激活时被拒绝。这些测试不启动 DSH，也不调用模型。
+
+## DSH 插件包本地验证 · 2026-12-23
+
+在 Windows 的本机 DeepSeek Harness 0.3.0-rc.4、`desktop` profile 上，按 `brooks-lint` 的结构新增根目录 bundle 并安装验证：
+
+- `npm pack` 生成 `bvc-maintenance-skill-0.1.0.tgz`；解包后的包副本单独运行 4 组 Node 测试通过，包内 `bvc.py` 也能启动执行。发布包包含 manifest、`cordis.patch.yml`、`lib/index.js`、双语 `locale`、`icon.svg` 和完整的 `.agents/skills/better-vibe-coding` 技能目录。
+- 通过磁盘上的仓库目录安装，结果为 `application: applied`、`enabled: true`、版本 `0.1.0`，没有安装警告；`desktop` profile 的依赖记录为指向仓库的链接。安装后在 Host 配置中可查到 `include:bvc-skills`（`patchId: bvc-skills`，模块名 `bvc-maintenance-skill`）；重新启用该行后仍为 `applied`。
+- 包内 provider 的 Node 测试验证了它注册的候选名称为 `better-vibe-coding`，`resourceBase` 指向随包技能目录，读取后的资源路径存在。本机未观察到插件加载错误。
+
+### 验证边界
+
+- 本机此前已手动安装同名技能到 `~/.dsh/skills/better-vibe-coding`，内容与仓库内的技能逐文件哈希一致。用户目录的本地技能（rank 400）优先于包内技能（rank 600），因此当前正常会话的技能目录命中的是手动副本，不能据此证明包内技能单独在模型会话中生效。
+- 本轮没有移除或改动这份已有手动副本，也没有创建隔离的干净 profile 来单独观察包内技能；没有做真实模型任务的触发与效果对照。
+- 安装的是本机目录链接，不是从 npm registry 下载的发布包；尚未执行 `npm publish` 或市场收录。插件页的标题、描述、图标和详情渲染未做像素级核对。
 
 ## 历史本地走查 · 添加名字
 
@@ -47,8 +64,8 @@ python -X utf8 test_walkthrough.py
 
 ## 验证边界
 
-仓库内测试在 2026-12-21 的 Windows 环境下，用 Python 3.9.25、3.11.18、3.12.10、3.13.5、3.15.2 运行 10 组通过。GitHub Actions 的六个组合也在同日通过：Python 3.9 使用 ubuntu-24.04 和 windows-latest，Python 3.11、3.15 使用 ubuntu-latest 和 windows-latest；运行记录见 [GitHub Actions](https://github.com/hongdizeng/bvc-maintenance-skill/actions)。自动测试只验证脚本的确定性行为，不调用模型。
+仓库内 Python 测试在 2026-12-21 的 Windows 环境下，用 Python 3.9.25、3.11.18、3.12.10、3.13.5、3.15.2 运行 10 组通过。GitHub Actions 的六个组合也在同日通过：Python 3.9 使用 ubuntu-24.04 和 windows-latest，Python 3.11、3.15 使用 ubuntu-latest 和 windows-latest；运行记录见 [GitHub Actions](https://github.com/hongdizeng/bvc-maintenance-skill/actions)。自动测试只验证脚本的确定性行为，不调用模型。2026-12-23 新增的 Node 测试只在本机 Windows、Node.js v24.20.0 运行，未加入上述 Python 工作流。
 
 DSH 新会话曾在 DeepSearch 规划问题中自动调用技能，脚本返回两条完整的用户原文；这是一条本地试用记录，未随仓库提供可复现实验。目的是否获采纳、临时进展何时更新由 Agent 判断，脚本只负责读取这些内容。
 
-未量化长期理解提升，未重启宿主做完全禁用测试。普通工作的零接入依靠宿主停用和无钩子设计，项目静默开关无法移除宿主目录中的技能元数据。
+未量化长期理解提升，未重启宿主做完全禁用测试。普通工作的零接入依靠宿主停用和无钩子设计，项目静默开关无法移除宿主目录中的技能元数据。DSH 插件包只在本机作为目录链接安装并验证了 Host 注册，未单独验证包内技能在模型会话中的最终命中，未验证从 npm 安装、禁用、卸载或跨平台运行。

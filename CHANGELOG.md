@@ -15,5 +15,7 @@
 - README 按首次使用者的阅读顺序重写；工作原理与详细行为、验证记录与已知边界分别放在 `docs/how-it-works.md` 和 `docs/validation.md`。
 - README 补充反馈渠道和维护者信息，CONTRIBUTING 补充问题报告与改动说明，SECURITY 增加受支持版本表。
 - README 恢复项目目的全文，并补充“项目目的由你定义”及保留用户在意的工作方式。
+- 仓库根目录新增 DSH 插件包：`package.json` 声明 `dsh.bundle.patch`，`cordis.patch.yml` 挂载 `lib/index.js`，通过 `ctx.skills.registerProvider` 注册随包的 `better-vibe-coding` 技能；补充中英文展示元数据、SVG 图标和 4 组 Node 单元测试。
+- 停用说明区分手动技能副本与已安装的 DSH 插件包：前者移出发现目录，后者在插件页禁用或移除。
 
 在 1.0 之前，技能说明、配置字段和输出可能随真实使用调整。

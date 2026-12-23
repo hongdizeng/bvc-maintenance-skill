@@ -10,13 +10,14 @@
 
 ## 本地验证
 
-需要 Python 3.9 或更高版本。在仓库根目录运行：
+运行技能脚本和 Python 测试需要 Python 3.9 或更高版本；运行 DSH 插件包测试需要 Node.js。在仓库根目录运行：
 
 ```powershell
 python -X utf8 test_walkthrough.py
+node --test test_dsh_bundle.mjs
 ```
 
-测试只依赖标准库，会在系统临时目录创建并清理示例项目。它直接运行脚本和业务代码，用预设编辑与选择重放交互，不调用模型。GitHub Actions 工作流配置在 Ubuntu 和 Windows 上运行 Python 3.9、3.11、3.15。改动文档或技能说明时，请注明哪些结论已实际运行验证，哪些只是推断或未验证。
+Python 测试只依赖标准库，会在系统临时目录创建并清理示例项目。它直接运行脚本和业务代码，用预设编辑与选择重放交互，不调用模型。Node 测试使用内置测试运行器，验证 bundle manifest、Host 注册和随包技能读取。GitHub Actions 工作流配置在 Ubuntu 和 Windows 上运行 Python 3.9、3.11、3.15；Node 测试目前在本地运行。改动文档或技能说明时，请注明哪些结论已实际运行验证，哪些只是推断或未验证。
 
 ## 修改范围
 

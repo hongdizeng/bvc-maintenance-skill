@@ -1,0 +1,6 @@
+# DSH bundle layer: mount the packaged Better Vibe Coding skill provider.
+# Installing this bundle makes the package a dependency of the profile, so
+# the row resolves from the package named in package.json.
+- insert:
+    - id: bvc-skills
+      name: bvc-maintenance-skill
