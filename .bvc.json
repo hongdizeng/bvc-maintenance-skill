@@ -8,7 +8,7 @@
       "target": "hongdizeng/bvc-maintenance-skill",
       "url": "https://github.com/hongdizeng/bvc-maintenance-skill",
       "branch": "main",
-      "status": "公开发布基线 0.1.0：main 与 v0.1.0 同在 0eaabf9；Actions success；dsh-plugin topic 已设置。",
+      "status": "v0.2.0 发布于 77af650，发布时 main 与标签指向同一提交，两次 Actions 均成功。GitHub Release 的 tgz 公开重装后通过 12 组 Python 和 4 组 Node 测试。",
       "checked": "2026-12-24"
     },
     {
@@ -17,7 +17,7 @@
       "target": "bvc-maintenance-skill",
       "registry": "https://registry.npmjs.org/",
       "url": "https://www.npmjs.com/package/bvc-maintenance-skill",
-      "status": "latest 0.1.0；gitHead 0eaabf9；shasum b7f4ef5d4eeedd6e026088822a1e5d89eb050fcf；公开 tarball 重装测试通过。",
+      "status": "latest 0.2.0，gitHead 77af650，shasum b562027996a5e4174834811c82f4bc60248dee26。从公开 registry 用全新缓存安装，12 组 Python 和 4 组 Node 测试均通过。",
       "checked": "2026-12-24"
     },
     {
@@ -30,7 +30,6 @@
       "checked": "2026-12-24"
     }
   ],
-  "handoff": "0.2.0 发布准备中。接手先核对 GitHub 标签、Actions 和 npm latest，已发布的版本不可重复发布。",
   "areas": {
     "项目目的": {
       "brief": [
