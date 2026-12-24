@@ -13,7 +13,7 @@ node --test test_dsh_bundle.mjs
 
 [test_walkthrough.py](../test_walkthrough.py) 用“保存笔记”示例自动创建并清理临时项目，直接运行真实脚本和业务代码，用预设编辑及选择重放交互，不调用模型。
 
-10 组测试覆盖：改前线索与改后提示、项目目的全文、约定与原因不截断、日志长度上限、项目内路径规范化、通过目录链接进入项目、模式和可恢复的静音、接力提示、`off` 状态、损坏配置降级、`--note` 省略局部名，以及并发写入决定记录；同一组用例也检查 `--after` 缺少局部名时显式报错。
+11 组测试覆盖：改前线索与改后提示、项目目的全文、特色全文、约定与原因不截断、日志长度上限、项目内路径规范化、通过目录链接进入项目、模式和可恢复的静音、接力提示、`off` 状态、损坏配置降级、`--note` 省略局部名，以及并发写入决定记录；同一组用例也检查 `--after` 缺少局部名时显式报错。
 
 [test_dsh_bundle.mjs](../test_dsh_bundle.mjs) 使用 Node.js 内置测试运行器，在 Windows、Node.js v24.20.0 上 4 组通过。它用模拟的 `ctx.skills.registerProvider` 检查插件导出、provider 注册、候选技能的描述与 bundled rank，正文去掉 frontmatter 后仍指向随包的 `references/` 和 `scripts/`，以及缺失、缺少描述或没有 frontmatter 的随包技能会在激活时被拒绝。这些测试不启动 DSH，也不调用模型。
 
@@ -30,7 +30,7 @@ node --test test_dsh_bundle.mjs
 - 本机此前已手动安装同名技能到 `~/.dsh/skills/better-vibe-coding`，内容与仓库内的技能逐文件哈希一致。用户目录的本地技能（rank 400）优先于包内技能（rank 600），所以初次安装后正常会话命中的仍是手动副本。
 - 随后把这份手动副本移到 `~/.dsh/skills-disabled/better-vibe-coding`，它不再位于技能发现目录；移动前后 4 个文件的 SHA-256 一致，可直接移回恢复。移走后通过 DSH 的 `skill` 加载 `better-vibe-coding`，返回的 Base directory 是已安装 bundle 的 `.agents/skills/better-vibe-coding`（本机因目录链接指向仓库），正文包含本次更新的停用说明。由此确认在无同名手动副本时，DSH 实际加载了包内技能。
 - 没有创建隔离的干净 profile，也没有做真实模型任务的自动触发与效果对照；已验证的是技能发现、正文读取和随包资源路径。
-- 本节记录的是本机目录链接安装，不是从 npm registry 下载的发布包；npm 包安装和插件页的标题、描述、图标、详情渲染另行核对，不以本地链接安装代替。
+- 本节记录的是本机目录链接安装。2026-12-23 发布后另从公开 npm registry 把 `bvc-maintenance-skill@0.1.0` 安装到临时目录：4 组 Node 测试通过，包内 `bvc.py 项目目的` 退出码为 0。插件页的标题、描述、图标和详情渲染尚未单独核对，不以本地链接安装代替。
 
 ## 历史本地走查 · 添加名字
 
@@ -65,7 +65,9 @@ node --test test_dsh_bundle.mjs
 
 ## 验证边界
 
-仓库内 Python 测试在 2026-12-21 的 Windows 环境下，用 Python 3.9.25、3.11.18、3.12.10、3.13.5、3.15.2 运行 10 组通过。GitHub Actions 的六个组合也在同日通过：Python 3.9 使用 ubuntu-24.04 和 windows-latest，Python 3.11、3.15 使用 ubuntu-latest 和 windows-latest；运行记录见 [GitHub Actions](https://github.com/hongdizeng/bvc-maintenance-skill/actions)。自动测试只验证脚本的确定性行为，不调用模型。2026-12-23 新增的 Node 测试只在本机 Windows、Node.js v24.20.0 运行，未加入上述 Python 工作流。
+仓库内 Python 测试在 2026-12-21 的 Windows 环境下，用 Python 3.9.25、3.11.18、3.12.10、3.13.5、3.15.2 运行当时的 10 组通过。GitHub Actions 的六个组合也在同日通过：Python 3.9 使用 ubuntu-24.04 和 windows-latest，Python 3.11、3.15 使用 ubuntu-latest 和 windows-latest；运行记录见 [GitHub Actions](https://github.com/hongdizeng/bvc-maintenance-skill/actions)。自动测试只验证脚本的确定性行为，不调用模型。2026-12-23 新增的 Node 测试只在本机 Windows、Node.js v24.20.0 运行，未加入上述 Python 工作流。
+
+2026-12-24 新增“特色”全文用例后，在本机 Windows、Python 3.15.2 上重新运行 11 组 Python 测试与 4 组 Node 测试，全部通过。该用例验证“特色”在轻量、标准模式下保留完整原文（含多行、长文本和超过轻量条数的条目），不混入其他局部，`--after` 不回显，`off` 无输出；尚未记录时只提示尚未记录你认可的条目，不提示按现有代码推断。未重跑其他 Python 版本，也未把新增用例的模型级遵守程度算作已验证。
 
 DSH 新会话曾在 DeepSearch 规划问题中自动调用技能，脚本返回两条完整的用户原文；这是一条本地试用记录，未随仓库提供可复现实验。目的是否获采纳、临时进展何时更新由 Agent 判断，脚本只负责读取这些内容。
 

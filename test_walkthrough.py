@@ -121,6 +121,28 @@ class Maintenance(unittest.TestCase):
         self.write(mode="off")
         self.assertEqual("", self.bvc("项目目的"))
 
+    def test_qualities_preserve_full_user_text(self):
+        qualities = [
+            "即使有自动保存，也要让我能手动选择保存位置。",
+            "原文保留  这一条\n  " + "限定条件" * 30 + "不得遗失",
+        ] + [f"特色条目 {i}" for i in range(12)]
+        self.data["areas"]["特色"] = {"brief": qualities}
+        for mode in ("light", "standard"):
+            self.write(mode=mode)
+            result = self.bvc("特色")
+            self.assertEqual(result.split("\n", 1)[1], "\n".join(qualities) + "\n")
+            self.assertIn("特色", self.bvc())
+            self.assertNotIn(qualities[0], self.bvc("保存"))
+            self.assertNotIn(qualities[0], self.bvc("特色", "--after"))
+        self.write(mode="off")
+        self.assertEqual("", self.bvc("特色"))
+
+        del self.data["areas"]["特色"]
+        self.write(mode="light")
+        missing = self.bvc("特色")
+        self.assertIn("尚未记录你认可的特色，不推测。", missing)
+        self.assertNotIn("按现有代码判断", missing)
+
     def test_long_brief_and_reason_are_not_truncated(self):
         long_line = "边界 · " + "前置说明" * 40 + "关键验收条件：失败时保留原文件"
         self.area["brief"] = [long_line, "第二条", "第三条", "第四条"]

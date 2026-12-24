@@ -12,6 +12,8 @@ LOG = ROOT / ".bvc-log.jsonl"
 
 
 NOTE_LIMIT = 160
+FULL_TEXT_AREAS = {"项目目的", "特色"}
+QUALITIES = "特色"
 
 
 def compact(value):
@@ -158,6 +160,9 @@ def main():
         print("可用局部", "、".join(map(compact, areas)) or "暂无")
         return
     if args.area not in areas:
+        if args.area == QUALITIES:
+            print("尚未记录你认可的特色，不推测。")
+            return
         print("没有该局部，按现有代码判断。")
         return
     area = areas[args.area]
@@ -165,13 +170,13 @@ def main():
     if not isinstance(brief, list) or not isinstance(checks, list):
         raise ValueError
     if not args.after:
-        # Project intent is user-authored. Preserve the full text in either mode.
-        purpose = args.area == "项目目的"
-        visible = brief if purpose else brief[:limit]
+        # Purpose and valued qualities are user-authored. Preserve full text in either mode.
+        full_text = args.area in FULL_TEXT_AREAS
+        visible = brief if full_text else brief[:limit]
         for fact in visible:
             if not isinstance(fact, str) or not fact.strip():
                 raise ValueError
-            print(fact if purpose else compact(fact))
+            print(fact if full_text else compact(fact))
         if len(brief) > len(visible):
             print("其余约定已折叠")
     enabled = [r for r in checks[:6] if compact(r["kind"]) not in muted]
