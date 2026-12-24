@@ -41,6 +41,8 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 
 用 Codex 打开本仓库，或把技能目录复制到目标项目的 `.agents/skills/` 下。若 Codex 没有发现技能，重启 Codex。详见 [Codex 本地技能说明](https://developers.openai.com/codex/skills/)。
 
+用 Codex 接手 BVC 维护时，可让它先读 [AGENTS.md](AGENTS.md)，运行项目内 `bvc`、`bvc 维护记录` 和 `bvc 插件自维护 --after` 核对现状；未完成的交接信息在 `.bvc.json` 的 `handoff`。发布或同步 GitHub、npm 前先读 [RELEASING.md](RELEASING.md)，并先取得用户对本次推送或发布的明确授权。
+
 ## 第一次使用
 
 打开要维护的项目，在新对话中说明这次要保住的结果。例如：

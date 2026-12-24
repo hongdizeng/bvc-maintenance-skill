@@ -30,6 +30,7 @@
       "checked": "2026-12-24"
     }
   ],
+  "handoff": "2026-12-24：本地 main 领先 origin/main，已提交但未推送或发布“特色”全文与 GitHub/npm 维护记录功能；公开 GitHub 与 npm 仍是 0.1.0（0eaabf9）。Codex 接手先读 AGENTS.md 和 RELEASING.md，运行项目内 bvc、bvc 维护记录、bvc 插件自维护 --after 核对；是否推送或发布新版本须先取得用户明确授权，不要沿用本次交接作为外发授权。后续可优先补持久 GitHub 凭据与 npm Trusted Publishing，并通过真实模型试用继续验证特色与维护记录；接手者核对并接续后清除本 handoff。",
   "areas": {
     "项目目的": {
       "brief": [

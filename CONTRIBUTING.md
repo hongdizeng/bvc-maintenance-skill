@@ -19,6 +19,8 @@ node --test test_dsh_bundle.mjs
 
 Python 测试只依赖标准库，会在系统临时目录创建并清理示例项目。它直接运行脚本和业务代码，用预设编辑与选择重放交互，不调用模型。Node 测试使用内置测试运行器，验证 bundle manifest、Host 注册和随包技能读取。GitHub Actions 工作流配置在 Ubuntu 和 Windows 上运行 Python 3.9、3.11、3.15；Node 测试目前在本地运行。改动文档或技能说明时，请注明哪些结论已实际运行验证，哪些只是推断或未验证。
 
+维护者在发布或外部同步前先读 [RELEASING.md](RELEASING.md)；可用 `python -X utf8 scripts/maintenance_check.py` 对照 `.bvc.json` 的维护记录与公开 GitHub/npm 状态。该辅助脚本只在仓库中，不随 npm 包发布，也不写回配置或保存凭据。
+
 ## 修改范围
 
 - 技能行为以 `SKILL.md`、`references/core.md` 和 `scripts/bvc.py` 为准；用户项目里的业务代码不应为了接入技能而改变。
