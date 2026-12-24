@@ -40,7 +40,7 @@
 
 ## 本仓库当前记录
 
-截至 2026-12-24 的公开状态：
+0.2.0 发布前核对的历史基线（2026-12-24）
 
 | 位置 | 标识 | 状态 |
 | --- | --- | --- |
@@ -48,11 +48,11 @@
 | npm | `bvc-maintenance-skill` | `latest=0.1.0`，`gitHead=0eaabf9`，tarball 可从公开 registry 重装 |
 | 社区市场 fork | `hongdizeng/awesome-dsh-plugin` | 分支 `add-bvc-maintenance-skill`（`432a3c5`）的条目已由上游 PR #25909 合并，上游索引已收录 |
 
-这份表只帮助定位，实际以 `.bvc.json` 和 `bvc 维护记录` 读回的记录为准；每次同步后更新记录和核对日期。
+最新状态以 `.bvc.json` 和 `bvc 维护记录` 读回的记录为准；每次同步后更新记录和核对日期。
 
 ## 发布流程
 
-1. 确认版本号与变更记录：更新 `package.json` 的版本和 `CHANGELOG.md`，让功能、测试和说明一起进入候选提交。`0.1.0` 已发布，不能覆盖，修订必须用新版本号。
+1. 确认版本号与变更记录：更新 `package.json` 的版本和 `CHANGELOG.md`，让功能、测试和说明一起进入候选提交。已发布的版本不能覆盖，修订必须用新版本号。
 2. 在仓库根运行自动测试：`python -X utf8 test_walkthrough.py`、`node --test test_dsh_bundle.mjs`，并运行 `bvc 插件自维护 --after` 与 `npm pack --dry-run --json` 核对检查与打包内容。提交后工作树应干净。
 3. 发布前先运行 `scripts/maintenance_check.py`，对照 `bvc 维护记录` 确认现有 GitHub、npm 和市场状态，别在过期认知上直接改远程。
 4. 为待发布提交打 annotated tag `vX.Y.Z`。推送 `main` 和该标签后，确认远程 `refs/heads/main` 与 `refs/tags/vX.Y.Z^{}` 指向同一个提交。已存在标签若必须移动，先确认上游没有保护规则或他人提交并记下原标签对象 `<旧对象>`，再用 `git push --force-with-lease=refs/tags/vX.Y.Z:<旧对象> origin refs/tags/vX.Y.Z`；不要用普通推送或无条件强推覆盖别人的工作。

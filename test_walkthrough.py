@@ -137,7 +137,17 @@ class Maintenance(unittest.TestCase):
         self.write(mode="off")
         self.assertEqual("", self.bvc("特色"))
 
-        del self.data["areas"]["特色"]
+        self.data["areas"]["产品特色"] = self.data["areas"].pop("特色")
+        for mode in ("light", "standard"):
+            self.write(mode=mode)
+            self.assertEqual(self.bvc("特色").split("\n", 1)[1], "\n".join(qualities) + "\n")
+            self.assertNotIn(qualities[0], self.bvc("特色", "--after"))
+        self.data["areas"]["特色"] = {"brief": ["新版约定"]}
+        self.write(mode="light")
+        self.assertIn("新版约定", self.bvc("特色"))
+        self.assertNotIn(qualities[0], self.bvc("特色"))
+        self.assertIn(qualities[-1], self.bvc("产品特色"))
+        del self.data["areas"]["产品特色"], self.data["areas"]["特色"]
         self.write(mode="light")
         missing = self.bvc("特色")
         self.assertIn("尚未记录你认可的特色，不推测。", missing)
@@ -185,11 +195,16 @@ class Maintenance(unittest.TestCase):
 
         valid = {"kind": "github", "name": "源码仓库", "target": "owner/repo",
                  "status": "main @ abc1234", "checked": "2026-12-24"}
+        self.data["handoff"] = "继续检查保存"
         for change in ({"kind": "gitlab"}, {"checked": "2026-13-40"}, {"target": ""}):
             broken = dict(valid, **change)
             self.data["maintenance"] = [broken]
             self.write(mode="light")
             self.assertIn("配置、文件或记录不可用", self.bvc("维护记录"))
+            overview = self.bvc()
+            self.assertIn("继续检查保存", overview)
+            self.assertIn("可用局部 保存", overview)
+            self.assertNotIn("不可用", overview)
 
     def test_long_brief_and_reason_are_not_truncated(self):
         long_line = "边界 · " + "前置说明" * 40 + "关键验收条件：失败时保留原文件"

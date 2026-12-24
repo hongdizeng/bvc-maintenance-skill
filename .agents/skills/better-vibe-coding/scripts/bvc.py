@@ -12,8 +12,9 @@ LOG = ROOT / ".bvc-log.jsonl"
 
 
 NOTE_LIMIT = 160
-FULL_TEXT_AREAS = {"项目目的", "特色"}
 QUALITIES = "特色"
+LEGACY_QUALITIES = "产品特色"
+FULL_TEXT_AREAS = {"项目目的", QUALITIES, LEGACY_QUALITIES}
 MAINTENANCE = "维护记录"
 
 
@@ -217,11 +218,13 @@ def main():
         handoff = data.get("handoff")
         if isinstance(handoff, str) and handoff.strip():
             print("未完工作（请核实现状）", handoff)
-        records = maintenance_records(data)
-        if records:
+        records = data.get("maintenance")
+        if isinstance(records, list) and records:
             print(f"维护记录 {len(records)} 处 · 用 bvc 维护记录 查看")
         print("可用局部", "、".join(map(compact, areas)) or "暂无")
         return
+    if args.area == QUALITIES and QUALITIES not in areas and LEGACY_QUALITIES in areas:
+        args.area = LEGACY_QUALITIES
     if args.area not in areas:
         if args.area == QUALITIES:
             print("尚未记录你认可的特色，不推测。")

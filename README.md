@@ -2,7 +2,9 @@
 
 **让 AI 修改已有项目时，先看清会牵动哪里，再动手。**
 
-项目状态：v0.1.0 预览版。为 Codex 和 DeepSeek Harness（DSH）设计。配置和行为可能继续调整，验证范围见下文。
+面向 Codex 和 DeepSeek Harness（DSH） · [v0.2.0 预览版更新说明](CHANGELOG.md)
+
+**从 0.1.0 升级**　更新插件包或手动安装的技能副本后，新开一个会话即可。已有项目无需迁移。旧名「产品特色」仍可读取，维护记录中单个字段写错也不会遮住交接内容。
 
 ## 项目目的
 
@@ -28,7 +30,7 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 
 ### DeepSeek Harness（DSH）
 
-仓库根目录可以作为 **DSH 插件包**使用：`package.json` 声明 `dsh.bundle.patch`，[cordis.patch.yml](cordis.patch.yml) 挂载 [lib/index.js](lib/index.js)，它用 `ctx.skills.registerProvider` 把随包的 `better-vibe-coding` 技能注册进 DSH。v0.1.0 预览版发布到 npm 的包名是 `bvc-maintenance-skill`；也可以直接使用本仓库目录做本地开发预览。
+仓库根目录可以作为 **DSH 插件包**使用：`package.json` 声明 `dsh.bundle.patch`，[cordis.patch.yml](cordis.patch.yml) 挂载 [lib/index.js](lib/index.js)，它用 `ctx.skills.registerProvider` 把随包的 `better-vibe-coding` 技能注册进 DSH。npm 包名是 `bvc-maintenance-skill`；也可以直接使用本仓库目录做本地开发预览。
 
 - **插件包方式**：在 DSH 的 **Plugins → Add plugin** 中输入本仓库的绝对路径（本地开发目录），或 `bvc-maintenance-skill`（npm 已发布版本），安装并启用。若环境里没有同名的本地副本，新建会话即可看到该技能。包声明的 DSH 版本范围是 `^0.3.0-rc.4`；执行 `bvc.py` 的机器仍需有 Python 3.9+ 和可用的 shell 工具。
 - **本地技能方式**：把技能目录复制到 `~/.dsh/skills/better-vibe-coding`，所有项目可用；也可以放到目标项目根目录的 `.dsh/skills/` 或 `.agents/skills/` 下。Windows 的用户目录是 `%USERPROFILE%\.dsh\skills\better-vibe-coding`。
@@ -67,8 +69,8 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 | 你可以说 | 会发生什么 |
 | --- | --- |
 | 轻量 / 标准 | 普通局部取前 3 条或 10 条约定；单独读取「项目目的」或「特色」时两种模式都返回全文 |
-| 记住我们的特色是…… | 记入 `areas.特色.brief`，以后取舍时先对照它；只收用户明确认可的做法或体验，不转成源码片段检查 |
-| 记录维护位置 / 更新维护情况 | 在顶层 `maintenance` 记录或更新 GitHub、npm 的标识、分支或包名及已核实状态；`bvc 维护记录` 读取完整记录，不联网 |
+| 记住我们的特色是…… | 记入 `areas.特色.brief`，仅有旧名 `产品特色` 时沿用旧名，两者并存时优先 `特色`；只收用户明确认可的做法或体验，不转成源码片段检查 |
+| 记录维护位置 / 更新维护情况 | 在顶层 `maintenance` 记录或更新 GitHub、npm 的标识、分支或包名及已核实状态；概览只计数，记录有误也能查看交接和局部。`bvc 维护记录` 在本地校验并读取详情 |
 | 继续 / 接受并同步 | 默认继续并保留分歧；只有明确接受，才把偏离写成新约定 |
 | 忽略一次 / 这次跳过 | 只略过本次提示 / 跳过整次维护，仅留记录 |
 | 关闭依赖提示 / 恢复依赖提示 | 在当前项目静音或恢复这一类提示；功能错误照常处理 |
@@ -81,6 +83,7 @@ AI 生成的项目常常“能跑，但不敢改”：一个函数同时负责�
 - 2026-12-21 在 Windows 上用 Python 3.9.25、3.11.18、3.12.10、3.13.5 与 3.15.2 运行[自动测试](test_walkthrough.py)，10 组全部通过。
 - 2026-12-24 新增“特色”全文保留与维护记录用例后，本机 Windows 自动测试 12 组全部通过；验证了特色两种模式完整展示、不混入普通局部、`--after` 不回显、关闭后无输出，以及维护记录按类型和状态展示、损坏记录降级。维护检查脚本在当天读取本仓库实际记录并核对 GitHub、npm 与市场 PR 的公开状态，退出码为 0。
 - 2026-12-23 新增 DSH 插件包的 4 组 Node 测试通过，验证 manifest、Host 注册、随包技能的读取和损坏包的激活失败；`npm pack --dry-run` 确认发布包包含 manifest、patch、`lib/`、展示资源和完整技能资源。本机 DSH 0.3.0-rc.4 完成本地安装，移开同名手动副本后 `skill` 加载返回的是包内技能目录和更新后的内容。详见[验证记录](docs/validation.md)。
+- 2026-12-24 在 DSH 新会话中，DeepSeek 独立找到了 BVC 的未提交改动和当时的发布限制。在可读的隔离样本中，旧名下的第四条特色和交接标记均成功读回，错误日期只影响维护详情。详见[实测范围](docs/validation.md)。
 - Python 自动测试用预设编辑和选择重放流程，直接运行脚本与示例业务代码，不调用模型。它验证脚本行为，不代表模型级、宿主级或长期效果已经验证。
 - [GitHub Actions 工作流](.github/workflows/tests.yml)的六个组合已在 2026-12-21 全部通过：Ubuntu（3.9 用 ubuntu-24.04，3.11 和 3.15 用 ubuntu-latest）与 Windows 的 Python 3.9、3.11、3.15。DSH 的本地 bundle 安装、Host 注册和包内技能加载已在本机验证；模型级效果、Codex 的宿主级效果和其他代理宿主尚未独立验证。
 - 脚本只检查字面片段，可能命中注释，也可能漏掉改名和行为变化；它不验证程序语义。更多证据和边界见[验证记录](docs/validation.md)。
