@@ -1,6 +1,35 @@
 {
   "mode": "light",
   "muted": [],
+  "maintenance": [
+    {
+      "kind": "github",
+      "name": "源码仓库",
+      "target": "hongdizeng/bvc-maintenance-skill",
+      "url": "https://github.com/hongdizeng/bvc-maintenance-skill",
+      "branch": "main",
+      "status": "公开发布基线 0.1.0：main 与 v0.1.0 同在 0eaabf9；Actions success；dsh-plugin topic 已设置。",
+      "checked": "2026-12-24"
+    },
+    {
+      "kind": "npm",
+      "name": "npm 包",
+      "target": "bvc-maintenance-skill",
+      "registry": "https://registry.npmjs.org/",
+      "url": "https://www.npmjs.com/package/bvc-maintenance-skill",
+      "status": "latest 0.1.0；gitHead 0eaabf9；shasum b7f4ef5d4eeedd6e026088822a1e5d89eb050fcf；公开 tarball 重装测试通过。",
+      "checked": "2026-12-24"
+    },
+    {
+      "kind": "github",
+      "name": "社区市场 fork",
+      "target": "hongdizeng/awesome-dsh-plugin",
+      "url": "https://github.com/hongdizeng/awesome-dsh-plugin",
+      "branch": "add-bvc-maintenance-skill",
+      "status": "分支 add-bvc-maintenance-skill（432a3c5）的条目由上游 PR #25909 合并；上游索引已包含 data/plugins/hongdizeng__bvc-maintenance-skill.yml。",
+      "checked": "2026-12-24"
+    }
+  ],
   "areas": {
     "项目目的": {
       "brief": [
@@ -17,8 +46,9 @@
         "决定 · 默认继续并保留分歧；接受后才把偏离写成对应约定，--note 追加简短决定，静音类别可恢复，撤回只反转相应决定。",
         "接力 · 难恢复的任务尽早留下 handoff。分工由用户决定，旧方案不约束新模型。独立核实后在原处留下可复查的发现，待接收的结果不提前删除，未授权不扩大为修复。",
         "通用与命名 · core.md 只用高内聚、低耦合、关注点分离判断结构，不绑定平台、命令或存储格式；openai.yaml 只管技能展示。技能标识 better-vibe-coding（简称 BVC）、bvc.py、.bvc.json 和 .bvc-log.jsonl 沿用现有名称；调整 GitHub 仓库名或地址不改这些入口，改技能名或数据名须提供兼容迁移。",
-        "文档与证据 · README 保留项目目的全文、保留特色的字段与用法、定位、安装、首次使用、常用说法、验证摘要和入口；原理放 docs/how-it-works.md，验证记录放 docs/validation.md。验证记录要区分当前自动测试（保存笔记）与未随仓库提供脚本的历史本地走查（添加名字），测试数量和实测版本只写实际结果。",
-        "项目目的与特色 · 两者的 brief 只收用户提供或明确采纳的表述，按需完整读取，单独读取时两种模式都返回全文，--after 不回显。特色说明哪些做法或体验换实现也不能丢，只约束取舍，不转成源码检查；无记录时保持未知，只提示尚未记录，不按代码推测。推断留在对话，不等确认。普通局部轻量取前 3 条，标准取前 10 条，每个局部最多查 6 条。"
+        "文档与证据 · README 保留项目目的全文、保留特色的字段与用法、定位、安装、首次使用、常用说法、验证摘要和入口；原理放 docs/how-it-works.md，验证记录放 docs/validation.md，发布与外部维护流程放 RELEASING.md。验证记录要区分当前自动测试（保存笔记）与未随仓库提供脚本的历史本地走查（添加名字），测试数量和实测版本只写实际结果。",
+        "项目目的与特色 · 两者的 brief 只收用户提供或明确采纳的表述，按需完整读取，单独读取时两种模式都返回全文，--after 不回显。特色说明哪些做法或体验换实现也不能丢，只约束取舍，不转成源码检查；无记录时保持未知，只提示尚未记录，不按代码推测。推断留在对话，不等确认。普通局部轻量取前 3 条，标准取前 10 条，每个局部最多查 6 条。",
+        "外部维护 · 顶层 maintenance 只记录维护者明确给出或认可的 GitHub/npm 目标与实核状态；bvc 维护记录只读本地记录、不联网，默认 bvc 只提示数量；旧同名普通局部在未设顶层记录时仍按原局部读取。scripts/maintenance_check.py 仅供维护者核对公开数据，不写回、不存凭据；外部操作后只把实际读回的结果写入 status 并更新 checked，未核不写成成功。"
       ],
       "checks": [
         {"kind":"依赖","file":".agents/skills/better-vibe-coding/references/core.md","avoid":"Codex","why":"核对是否把宿主相关规则写入了通用层"},

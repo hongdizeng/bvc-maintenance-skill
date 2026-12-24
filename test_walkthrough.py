@@ -143,6 +143,54 @@ class Maintenance(unittest.TestCase):
         self.assertIn("尚未记录你认可的特色，不推测。", missing)
         self.assertNotIn("按现有代码判断", missing)
 
+    def test_maintenance_records_show_repos_and_state(self):
+        github_status = "main 与 v1.0.0 同在 abc1234；Actions success。"
+        npm_status = "latest 1.0.0；gitHead abc1234。"
+        self.data["maintenance"] = [
+            {"kind": "GitHub", "name": "源码仓库", "target": "owner/repo",
+             "url": "https://github.com/owner/repo", "branch": "main",
+             "status": github_status, "checked": "2026-12-24"},
+            {"kind": "npm", "name": "npm 包", "target": "@scope/demo",
+             "registry": "https://registry.npmjs.org/", "status": npm_status,
+             "checked": "2026-12-24"},
+        ]
+        outputs = {}
+        for mode in ("light", "standard"):
+            self.write(mode=mode)
+            self.assertIn("维护记录 2 处 · 用 bvc 维护记录 查看", self.bvc())
+            report = self.bvc("维护记录")
+            outputs[mode] = report
+            self.assertIn("github · 源码仓库 · owner/repo · 核对 2026-12-24", report)
+            self.assertIn("分支 main", report)
+            self.assertIn(github_status, report)
+            self.assertIn("npm · npm 包 · @scope/demo @ https://registry.npmjs.org/ · 核对 2026-12-24", report)
+            self.assertIn(npm_status, report)
+            self.assertNotIn(github_status, self.bvc("保存"))
+        self.assertEqual(outputs["light"], outputs["standard"])
+
+        self.write(mode="off")
+        self.assertEqual("", self.bvc("维护记录"))
+        del self.data["maintenance"]
+        self.write(mode="light")
+        missing = self.bvc("维护记录")
+        self.assertIn("尚未记录 GitHub 或 npm 维护位置。", missing)
+        self.assertNotIn("维护记录", self.bvc())
+
+        self.data["areas"]["维护记录"] = {"brief": ["旧契约同名的普通局部"]}
+        self.write(mode="light")
+        legacy = self.bvc("维护记录")
+        self.assertIn("旧契约同名的普通局部", legacy)
+        self.assertNotIn("尚未记录 GitHub", legacy)
+        del self.data["areas"]["维护记录"]
+
+        valid = {"kind": "github", "name": "源码仓库", "target": "owner/repo",
+                 "status": "main @ abc1234", "checked": "2026-12-24"}
+        for change in ({"kind": "gitlab"}, {"checked": "2026-13-40"}, {"target": ""}):
+            broken = dict(valid, **change)
+            self.data["maintenance"] = [broken]
+            self.write(mode="light")
+            self.assertIn("配置、文件或记录不可用", self.bvc("维护记录"))
+
     def test_long_brief_and_reason_are_not_truncated(self):
         long_line = "边界 · " + "前置说明" * 40 + "关键验收条件：失败时保留原文件"
         self.area["brief"] = [long_line, "第二条", "第三条", "第四条"]

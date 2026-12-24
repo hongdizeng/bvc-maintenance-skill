@@ -14,6 +14,7 @@ LOG = ROOT / ".bvc-log.jsonl"
 NOTE_LIMIT = 160
 FULL_TEXT_AREAS = {"项目目的", "特色"}
 QUALITIES = "特色"
+MAINTENANCE = "维护记录"
 
 
 def compact(value):
@@ -112,6 +113,61 @@ def newer_files(areas):
     return [name for _, name in sorted(recent, reverse=True)[:5]]
 
 
+def maintenance_records(data):
+    items = data.get("maintenance", [])
+    if not isinstance(items, list):
+        raise ValueError
+    records = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError
+        kind = compact(item.get("kind")).lower()
+        if kind not in {"github", "npm"}:
+            raise ValueError
+        checked = item.get("checked")
+        if not isinstance(checked, str):
+            raise ValueError
+        checked = checked.strip()
+        if datetime.strptime(checked, "%Y-%m-%d").strftime("%Y-%m-%d") != checked:
+            raise ValueError
+        url = item.get("url")
+        registry = item.get("registry")
+        branch = item.get("branch")
+        if url is not None:
+            url = compact(url)
+        if registry is not None:
+            registry = compact(registry)
+        if branch is not None:
+            branch = compact(branch)
+        records.append({
+            "kind": kind,
+            "name": compact(item.get("name")),
+            "target": compact(item.get("target")),
+            "status": compact(item.get("status")),
+            "checked": checked,
+            "url": url,
+            "registry": registry,
+            "branch": branch,
+        })
+    return records
+
+
+def print_maintenance(records):
+    if not records:
+        print("尚未记录 GitHub 或 npm 维护位置。")
+        return
+    for record in records:
+        location = record["target"]
+        if record["registry"]:
+            location += f" @ {record['registry']}"
+        print(f"{record['kind']} · {record['name']} · {location} · 核对 {record['checked']}")
+        if record["url"]:
+            print(f"  {record['url']}")
+        if record["branch"]:
+            print(f"  分支 {record['branch']}")
+        print(f"  {record['status']}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("area", nargs="?")
@@ -148,6 +204,10 @@ def main():
         print("已记录")
         return
 
+    if args.area == MAINTENANCE and ("maintenance" in data or MAINTENANCE not in areas):
+        print_maintenance(maintenance_records(data))
+        return
+
     if not args.after:
         print(mode, "· 已关闭类别", "、".join(muted) or "无")
     if not args.area:
@@ -157,6 +217,9 @@ def main():
         handoff = data.get("handoff")
         if isinstance(handoff, str) and handoff.strip():
             print("未完工作（请核实现状）", handoff)
+        records = maintenance_records(data)
+        if records:
+            print(f"维护记录 {len(records)} 处 · 用 bvc 维护记录 查看")
         print("可用局部", "、".join(map(compact, areas)) or "暂无")
         return
     if args.area not in areas:
