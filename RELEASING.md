@@ -46,7 +46,8 @@
 | --- | --- | --- |
 | GitHub 源码仓库 | `hongdizeng/bvc-maintenance-skill` | 已发布基线 `0.1.0`：`main` 与 `v0.1.0` 同在 `0eaabf9`，Actions 成功，`dsh-plugin` topic 已设置 |
 | npm | `bvc-maintenance-skill` | `latest=0.1.0`，`gitHead=0eaabf9`，tarball 可从公开 registry 重装 |
-| 社区市场 fork | `hongdizeng/awesome-dsh-plugin` | 分支 `add-bvc-maintenance-skill`（`432a3c5`）的条目已由上游 PR #25909 合并，上游索引已收录 |
+
+BVC 已通过 [PR #25909](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25909) 收录到 [DSH 社区目录](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/hongdizeng__bvc-maintenance-skill.yml)。日常发版无需保留个人 Fork。仅在条目信息变动时核对上游并按需提交修改。
 
 最新状态以 `.bvc.json` 和 `bvc 维护记录` 读回的记录为准；每次同步后更新记录和核对日期。
 
@@ -54,7 +55,7 @@
 
 1. 确认版本号与变更记录：更新 `package.json` 的版本和 `CHANGELOG.md`，让功能、测试和说明一起进入候选提交。已发布的版本不能覆盖，修订必须用新版本号。
 2. 在仓库根运行自动测试：`python -X utf8 test_walkthrough.py`、`node --test test_dsh_bundle.mjs`，并运行 `bvc 插件自维护 --after` 与 `npm pack --dry-run --json` 核对检查与打包内容。提交后工作树应干净。
-3. 发布前先运行 `scripts/maintenance_check.py`，对照 `bvc 维护记录` 确认现有 GitHub、npm 和市场状态，别在过期认知上直接改远程。
+3. 发布前先运行 `scripts/maintenance_check.py`，对照 `bvc 维护记录` 确认源码仓库和 npm 包的状态，别在过期认知上直接改远程。
 4. 为待发布提交打 annotated tag `vX.Y.Z`。推送 `main` 和该标签后，确认远程 `refs/heads/main` 与 `refs/tags/vX.Y.Z^{}` 指向同一个提交。已存在标签若必须移动，先确认上游没有保护规则或他人提交并记下原标签对象 `<旧对象>`，再用 `git push --force-with-lease=refs/tags/vX.Y.Z:<旧对象> origin refs/tags/vX.Y.Z`；不要用普通推送或无条件强推覆盖别人的工作。
 5. 发布 npm。优先配置 npm Trusted Publishing，由受信任的 GitHub Actions 工作流用 OIDC 发布；该关联当前尚未配置。手动发布时才使用临时 npm 凭据，先确认账号的 2FA 策略，不把 token 写进 `.npmrc` 或仓库；发布后读回 registry 的 `latest`、`gitHead` 和 tarball，并在临时目录从公开 registry 安装重验。
 6. 确认 GitHub Actions 的对应运行已成功；市场索引只在条目信息变化时更新。市场 PR 是否合并、是否待审核或检查失败，都要按实际状态记录。

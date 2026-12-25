@@ -9,7 +9,7 @@
       "url": "https://github.com/hongdizeng/bvc-maintenance-skill",
       "branch": "main",
       "status": "v0.2.0 发布于 77af650，发布时 main 与标签指向同一提交，两次 Actions 均成功。GitHub Release 的 tgz 公开重装后通过 12 组 Python 和 4 组 Node 测试。",
-      "checked": "2026-12-24"
+      "checked": "2026-12-25"
     },
     {
       "kind": "npm",
@@ -18,16 +18,7 @@
       "registry": "https://registry.npmjs.org/",
       "url": "https://www.npmjs.com/package/bvc-maintenance-skill",
       "status": "latest 0.2.0，gitHead 77af650，shasum b562027996a5e4174834811c82f4bc60248dee26。从公开 registry 用全新缓存安装，12 组 Python 和 4 组 Node 测试均通过。",
-      "checked": "2026-12-24"
-    },
-    {
-      "kind": "github",
-      "name": "社区市场 fork",
-      "target": "hongdizeng/awesome-dsh-plugin",
-      "url": "https://github.com/hongdizeng/awesome-dsh-plugin",
-      "branch": "add-bvc-maintenance-skill",
-      "status": "分支 add-bvc-maintenance-skill（432a3c5）的条目由上游 PR #25909 合并；上游索引已包含 data/plugins/hongdizeng__bvc-maintenance-skill.yml。",
-      "checked": "2026-12-24"
+      "checked": "2026-12-25"
     }
   ],
   "areas": {
