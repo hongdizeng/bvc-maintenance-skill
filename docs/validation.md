@@ -17,6 +17,12 @@ node --test test_dsh_bundle.mjs
 
 [test_dsh_bundle.mjs](../test_dsh_bundle.mjs) 使用 Node.js 内置测试运行器，在 Windows、Node.js v24.20.0 上 4 组通过。它用模拟的 `ctx.skills.registerProvider` 检查插件导出、provider 注册、候选技能的描述与 bundled rank，正文去掉 frontmatter 后仍指向随包的 `references/` 和 `scripts/`，以及缺失、缺少描述或没有 frontmatter 的随包技能会在激活时被拒绝。这些测试不启动 DSH，也不调用模型。
 
+## DSH 0.4.0-rc.1 兼容验证 · 2026-12-27
+
+用 Windows 桌面版随附的兼容检查器验证，旧声明会拒绝当前宿主。0.2.1 的声明通过了 0.3.0-rc.4、0.3.0、0.4.0-rc.1、0.4.0 和 0.4.1 的版本匹配，拒绝 0.3.0-rc.3、0.4.0-rc.0 和 0.5.0-rc.1。版本匹配只检查声明。
+
+在该桌面版的独立 Cordis 上下文中，通过本机 desktop 配置的目录链接加载插件，用宿主自带的 SkillRegistry 列出并读取了 `better-vibe-coding`，确认技能正文、脚本和核心约定可用。未重启正在运行的桌面应用，未在新会话中调用模型。
+
 ## DSH 插件包本地验证 · 2026-12-23
 
 在 Windows 的本机 DeepSeek Harness 0.3.0-rc.4、`desktop` profile 上，按 `brooks-lint` 的结构新增根目录 bundle 并安装验证：

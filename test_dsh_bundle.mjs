@@ -14,7 +14,7 @@ test("manifest declares a DSH bundle with the published entry points", () => {
   assert.equal(manifest.name, "bvc-maintenance-skill");
   assert.equal(manifest.type, "module");
   assert.equal(manifest.dsh.bundle.patch, "./cordis.patch.yml");
-  assert.equal(manifest.engines.dsh, "^0.3.0-rc.4");
+  assert.equal(manifest.engines.dsh, "^0.3.0-rc.4 || ^0.4.0-rc.1");
   assert.ok(existsSync(join(root, manifest.dsh.bundle.patch)));
   assert.ok(existsSync(join(root, manifest.exports["."])));
   assert.equal(manifest.files.length > 0, true);

@@ -21,6 +21,7 @@
       "checked": "2026-12-25"
     }
   ],
+  "handoff": "0.2.1 发布中，接手先核对 GitHub 标签、Actions 和 npm latest，勿重复发布。",
   "areas": {
     "项目目的": {
       "brief": [
