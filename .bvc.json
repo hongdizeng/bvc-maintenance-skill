@@ -8,7 +8,7 @@
       "target": "hongdizeng/bvc-maintenance-skill",
       "url": "https://github.com/hongdizeng/bvc-maintenance-skill",
       "branch": "main",
-      "status": "v0.2.1 发布于 786c749，GitHub Release 安装包重装通过。Actions 52070396578 和 52070396576 最终失败，Linux 通过，Windows 任务取消。发布时本机 Windows Python 3.9、3.11、3.15 通过。DSH 社区插件详情已显示 0.2.1。",
+      "status": "v0.3.0 发布提交 65ead9b，GitHub Release 已公开，安装包重装通过。main 和标签的 Actions 52524547934、52524547747 全部成功。DSH 社区已收录，发布时目录及更新说明仍显示 0.2.1。",
       "checked": "2026-12-29"
     },
     {
@@ -17,11 +17,11 @@
       "target": "bvc-maintenance-skill",
       "registry": "https://registry.npmjs.org/",
       "url": "https://www.npmjs.com/package/bvc-maintenance-skill",
-      "status": "latest 0.2.1，gitHead 786c749，shasum 49666ade72a4a96c19f1f2084b6c96b833b2fdde。全新缓存公开重装通过 12 组 Python 与 4 组 Node 测试。支持 DSH ^0.3.0-rc.4 || ^0.4.0-rc.1。",
-      "checked": "2026-12-27"
+      "status": "latest 0.3.0，gitHead 65ead9b，shasum 2d7baa434493bc0d66ed6410ad50083f56b5a4b1。与 GitHub 安装包一致，公开重装通过 15 组 Python、4 组 Node.js 测试和 DSH 0.4.0-rc.1 加载验证。",
+      "checked": "2026-12-29"
     }
   ],
-  "handoff": "0.3.0 发布中。核对 GitHub 标签、安装包、Actions 与 npm 公开重装后更新维护记录。上次模型试用早于最后的查找调整，见 docs/validation.md。",
+  "handoff": "0.3.0 已发布，无需重发。DSH 社区目录和更新说明在 12 月 29 日核对时仍显示 0.2.1，待索引刷新后复核。",
   "areas": {
     "项目目的": {
       "brief": [
