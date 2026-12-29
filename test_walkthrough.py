@@ -325,6 +325,86 @@ class Maintenance(unittest.TestCase):
         decisions = [json.loads(line)["decision"] for line in lines]
         self.assertEqual(len(set(decisions)), count)
 
+    def test_folded_context(self):
+        facts = ["用户要求", "当前边界", "操作路径"] + [f"旧样例 {i}" for i in range(120)]
+        facts.append("保存原件  UI\n独立副本")
+        self.area["brief"] = facts
+        self.data["areas"]["产品特色"] = {"brief": facts[:4]}
+        self.data["areas"]["项目目的"] = {"brief": ["用户要求不能被拆开"]}
+        self.data["areas"]["导出"] = {"brief": ["独立副本要能打开"]}
+        self.write(mode="light", handoff="待确认采用。旧版见项目记录。", extra={"保留": 1})
+        original = self.config.read_bytes()
+        summary = self.bvc("保存")
+        self.assertIn("当前边界", summary)
+        self.assertNotIn("旧样例", summary)
+        self.assertIn("--find", summary)
+        found = self.bvc("保存", "--find", "ui 独立")
+        self.assertIn("第 124 条 " + facts[-1], found)
+        self.assertNotIn("待确认", found)
+        across = self.bvc("--find", "独立副本")
+        self.assertIn("「保存」brief 第 124 条 " + facts[-1], across)
+        self.assertIn("「导出」brief 第 1 条 独立副本要能打开", across)
+        self.assertNotIn("待确认", across)
+        self.assertNotIn("导出", self.bvc("保存", "--find", "独立副本"))
+        self.assertEqual(1, self.bvc("--find", "用户要求").count("用户要求"))
+        self.assertIn("共 120 条匹配，已显示前 3 条", self.bvc("--find", "旧样例"))
+        self.assertIn("无字面匹配", self.bvc("保存", "--find", "导出隐私"))
+        self.assertIn("共 120 条匹配，已显示前 3 条", self.bvc("保存", "--find", "旧样例"))
+        self.assertIn("\n".join(facts), self.bvc("保存", "--full"))
+        self.assertIn("旧样例 0", self.bvc("特色", "--find", "用户"))
+        self.assertEqual(original, self.config.read_bytes())
+        self.write(mode="standard")
+        self.assertIn("已显示前 10 条", self.bvc("保存", "--find", "旧样例"))
+        self.write(mode="off")
+        self.assertEqual("", self.bvc("--find", "旧样例"))
+        self.assertEqual("", self.bvc("保存", "--find", "旧样例"))
+        self.assertEqual("", self.bvc("保存", "--full"))
+
+    def test_find_across_areas(self):
+        self.area["brief"] = ["原稿"] * 4
+        self.data["areas"].update({
+            "预览": {"brief": ["原稿仅供参考"]},
+            "原稿版本": {"brief": ["原稿已采用", "原稿后续有修改"]},
+            "旧档案": {"brief": ["无需自动展开"]},
+            "项目目的": {"brief": ["确认后的原文"]},
+        })
+        self.write(mode="light")
+        result = self.bvc("--find", "原稿")
+        self.assertIn("「保存」4 条", result)
+        self.assertIn("「预览」1 条", result)
+        self.assertIn("「原稿版本」2 条", result)
+        self.assertEqual(result.count("brief 第"), 3)
+        self.assertLess(result.index("原稿已采用"), result.index("「保存」brief"))
+        self.assertIn("原稿仅供参考", result)
+        self.assertNotIn("原稿后续有修改", result)
+        title = self.bvc("--find", "旧档案")
+        self.assertIn("旧档案", title)
+        self.assertNotIn("无字面匹配", title)
+        self.assertNotIn("无需自动展开", title)
+        self.assertIn("无字面匹配", self.bvc("旧档案", "--find", "旧档案"))
+        self.assertIn("无字面匹配", self.bvc("--find", "项目目的"))
+        self.write(mode="standard")
+        self.assertEqual(self.bvc("--find", "原稿").count("brief 第"), 7)
+
+    def test_find_skips_damaged_records(self):
+        self.data["areas"] = {
+            "旧稿": None,
+            "旧说明": {"brief": "格式异常"},
+            "评审": {"brief": ["草稿待核", None, " ", "草稿已采用"]},
+            "当前工程": {"brief": ["保留草稿中的动作"]},
+        }
+        self.write()
+        original = self.config.read_bytes()
+        result = self.bvc("--find", "草稿")
+        self.assertIn("「评审」brief 第 4 条 草稿已采用", result)
+        self.assertIn("「当前工程」brief 第 1 条 保留草稿中的动作", result)
+        self.assertIn("已跳过 4 处", result)
+        self.assertIn("结果可能不全", self.bvc("--find", "查无此词"))
+        self.assertIn("草稿已采用", self.bvc("评审", "--find", "草稿"))
+        self.assertIn("已跳过 1 处", self.bvc("旧稿", "--find", "草稿"))
+        self.assertEqual(original, self.config.read_bytes())
+        self.assertFalse(self.log.exists())
+
     def test_resume(self):
         # Each call starts a fresh interpreter without any conversation history.
         work = "已验证保存，仍需核对断线重试。"

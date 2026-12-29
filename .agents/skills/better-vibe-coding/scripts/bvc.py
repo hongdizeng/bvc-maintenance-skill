@@ -169,14 +169,69 @@ def print_maintenance(records):
         print(f"  {record['status']}")
 
 
+def find_briefs(areas, term, limit, *, scoped=False):
+    """Keep source positions and share the preview across matching areas."""
+    term = compact(term).casefold()
+    titles, totals, samples = {}, {}, {}
+    skipped = 0
+    for name, area in areas.items():
+        if name in FULL_TEXT_AREAS:
+            continue
+        if not name.strip():
+            skipped += 1
+            continue
+        if not scoped and term in compact(name).casefold():
+            titles[name] = None
+        facts = area.get("brief", []) if isinstance(area, dict) else None
+        if not isinstance(facts, list):
+            skipped += 1
+            continue
+        for i, fact in enumerate(facts, 1):
+            if not isinstance(fact, str) or not fact.strip():
+                skipped += 1
+                continue
+            if term in compact(fact).casefold():
+                totals[name] = totals.get(name, 0) + 1
+                if totals[name] <= limit:
+                    samples.setdefault(name, []).append((i, fact))
+
+    if titles:
+        print("局部名匹配 ·", "、".join(titles))
+    if len(totals) > 1:
+        print("正文命中 ·", "、".join(f"「{k}」{n} 条" for k, n in totals.items()))
+    # Show one match per area before showing a second from the same area.
+    order = sorted(samples, key=lambda name: name not in titles)[:limit]
+    shown = 0
+    for pos in range(limit):
+        for name in order:
+            if pos < len(samples[name]) and shown < limit:
+                i, fact = samples[name][pos]
+                print(f"「{name}」brief 第 {i} 条", fact)
+                shown += 1
+    count = sum(totals.values())
+    if count > limit:
+        hint = "缩小关键词或用 --full" if scoped else "缩小关键词或指定局部"
+        print(f"共 {count} 条匹配，已显示前 {limit} 条，可{hint}")
+    if not count and not titles:
+        print("可读的普通局部无字面匹配，未搜索项目目的、特色、交接与外部资料。")
+    if skipped:
+        print(f"已跳过 {skipped} 处无效局部或条目，结果可能不全。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("area", nargs="?")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--after", action="store_true")
     action.add_argument("--note")
+    action.add_argument("--find", metavar="关键词", help="查普通局部名和约定原文，指定局部时只查其正文")
+    action.add_argument("--full", action="store_true", help="读取指定局部的全部原文")
     args = parser.parse_args()
 
+    if args.full and not (args.area and args.area.strip()):
+        parser.error("--full 需要局部名")
+    if args.find is not None and not args.find.strip():
+        parser.error("--find 需要非空关键词")
     if args.after and not (args.area and args.area.strip()):
         parser.error("--after 需要局部名")
 
@@ -212,12 +267,15 @@ def main():
     if not args.after:
         print(mode, "· 已关闭类别", "、".join(muted) or "无")
     if not args.area:
+        if args.find is not None:
+            find_briefs(areas, args.find, limit)
+            return
         newer = newer_files(areas)
         if newer:
             print("以下文件比契约新，进度可能有变，请先核对：", "、".join(newer))
         handoff = data.get("handoff")
         if isinstance(handoff, str) and handoff.strip():
-            print("未完工作（请核实现状）", handoff)
+            print("上次交接（先核对已有成果，还缺哪一步）", handoff)
         records = data.get("maintenance")
         if isinstance(records, list) and records:
             print(f"维护记录 {len(records)} 处 · 用 bvc 维护记录 查看")
@@ -232,19 +290,22 @@ def main():
         print("没有该局部，按现有代码判断。")
         return
     area = areas[args.area]
+    if args.find is not None and args.area not in FULL_TEXT_AREAS:
+        find_briefs({args.area: area}, args.find, limit, scoped=True)
+        return
     brief, checks = area.get("brief", []), area.get("checks", [])
     if not isinstance(brief, list) or not isinstance(checks, list):
         raise ValueError
     if not args.after:
         # Purpose and valued qualities are user-authored. Preserve full text in either mode.
-        full_text = args.area in FULL_TEXT_AREAS
+        full_text = args.full or args.area in FULL_TEXT_AREAS
         visible = brief if full_text else brief[:limit]
         for fact in visible:
             if not isinstance(fact, str) or not fact.strip():
                 raise ValueError
             print(fact if full_text else compact(fact))
         if len(brief) > len(visible):
-            print("其余约定已折叠")
+            print(f"其余约定已折叠（{len(brief) - limit} 条），本局部可用 --find 关键词 或 --full")
     enabled = [r for r in checks[:6] if compact(r["kind"]) not in muted]
     flagged = 0
     for rule in enabled:
